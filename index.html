@@ -1,0 +1,2647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sajal Sharma — MCA Candidate | AI &amp; ML | Web Development</title>
+
+  <!-- Luxury Editorial Fonts: Playfair Display + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-deep: #090a0f;
+      --glass-bg: rgba(12, 14, 20, 0.72);
+      --glass-border: rgba(255, 245, 230, 0.12);
+      --amber: #e6b17a;
+      --amber-soft: rgba(230, 177, 122, 0.16);
+      --moon-blue: #9bb8d3;
+      --text-primary: #f5f2eb;
+      --text-secondary: #a8a49c;
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fullscreen 3D Canvas */
+    #scene-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #scene-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* ==================== CINEMATIC PRELOADER ==================== */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: radial-gradient(circle at 50% 45%, #161412 0%, #07080c 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.1s ease;
+    }
+
+    #preloader.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .preloader-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 1rem;
+      opacity: 0.9;
+    }
+
+    .preloader-title {
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 6vw, 4.2rem);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .preloader-sub {
+      font-size: 0.85rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 2.2rem;
+    }
+
+    .preloader-line {
+      width: 140px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .preloader-line::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+      animation: loadSweep 1.4s ease-in-out infinite;
+    }
+
+    @keyframes loadSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* ==================== GLASSMORPHIC TOP NAVBAR ==================== */
+    .navbar {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      width: min(94vw, 980px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.65rem 1.2rem;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 999px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 12px var(--amber);
+    }
+
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-btn.active {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border-color: rgba(230, 177, 122, 0.35);
+    }
+
+    .lamp-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(230, 177, 122, 0.12);
+      border: 1px solid rgba(230, 177, 122, 0.35);
+      color: var(--amber);
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+
+    .lamp-toggle:hover {
+      background: rgba(230, 177, 122, 0.22);
+    }
+
+    .lamp-toggle.off {
+      background: rgba(155, 184, 211, 0.12);
+      border-color: rgba(155, 184, 211, 0.32);
+      color: var(--moon-blue);
+    }
+
+    .nav-resume-btn {
+      background: linear-gradient(135deg, #e6b17a, #c98e52);
+      color: #120e0a;
+      border: none;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.46rem 0.95rem;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 14px rgba(230, 177, 122, 0.25);
+    }
+
+    .nav-resume-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(230, 177, 122, 0.4);
+    }
+
+    /* ==================== 3D-PROJECTED HOTSPOT LABELS ==================== */
+    #hotspots-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.34rem 0.7rem;
+      background: rgba(10, 12, 18, 0.74);
+      border: 1px solid rgba(255, 245, 230, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 999px;
+      color: var(--text-primary);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      opacity: 0.88;
+      transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .hotspot:hover,
+    .hotspot.hovered {
+      opacity: 1;
+      border-color: var(--amber);
+      background: rgba(20, 18, 16, 0.92);
+      transform: translate(-50%, -56%) scale(1.04);
+    }
+
+    .hotspot-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .hotspot.hidden-label {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ==================== BOTTOM HINT BAR ==================== */
+    .bottom-hint {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      padding: 0.55rem 1.25rem;
+      background: rgba(10, 12, 18, 0.66);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 999px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .bottom-hint strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* ==================== RIGHT EDITORIAL GLASS DRAWER ==================== */
+    .drawer {
+      position: fixed;
+      top: 86px;
+      right: 24px;
+      bottom: 24px;
+      width: min(440px, calc(100vw - 32px));
+      z-index: 50;
+      background: rgba(11, 13, 19, 0.84);
+      border: 1px solid rgba(255, 245, 230, 0.14);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: 20px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(100% + 40px));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.5rem 1.6rem 1.15rem;
+      border-bottom: 1px solid rgba(255, 245, 230, 0.09);
+    }
+
+    .drawer-kicker {
+      font-size: 0.68rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.35rem;
+    }
+
+    .drawer-title {
+      font-family: var(--serif);
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .drawer-close {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .drawer-close:hover {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .drawer-body {
+      padding: 1.5rem 1.6rem;
+      overflow-y: auto;
+      flex: 1;
+      line-height: 1.7;
+      font-size: 0.92rem;
+      color: #d6d2c9;
+    }
+
+    .drawer-body::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .drawer-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 99px;
+    }
+
+    .drawer-body p {
+      margin-bottom: 1rem;
+    }
+
+    .editorial-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin: 1.2rem 0;
+    }
+
+    .meta-box {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 245, 230, 0.09);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+    }
+
+    .meta-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      margin-bottom: 0.25rem;
+    }
+
+    .meta-value {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .section-heading {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      color: var(--text-primary);
+      margin: 1.3rem 0 0.6rem;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.75rem 0 1.2rem;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      padding: 0.38rem 0.82rem;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(230, 177, 122, 0.3);
+      color: #f3d5b5;
+    }
+
+    .highlight-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .highlight-list li {
+      position: relative;
+      padding-left: 1.15rem;
+      font-size: 0.88rem;
+      color: #d6d2c9;
+    }
+
+    .highlight-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    /* Skill Meter */
+    .skill-row {
+      margin-bottom: 1.05rem;
+    }
+
+    .skill-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .skill-head span:first-child {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .skill-head span:last-child {
+      color: var(--amber);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .skill-track {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .skill-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #b88450, var(--amber));
+      border-radius: 99px;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Contact Card */
+    .email-card {
+      background: rgba(230, 177, 122, 0.08);
+      border: 1px solid rgba(230, 177, 122, 0.3);
+      border-radius: 14px;
+      padding: 1.1rem 1.2rem;
+      margin: 1rem 0 1.2rem;
+    }
+
+    .email-card small {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.3rem;
+    }
+
+    .email-card strong {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.78rem 1rem;
+      border-radius: 12px;
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      color: #120e0a;
+      border: 1px solid var(--amber);
+    }
+
+    .btn-primary:hover {
+      background: #f0c292;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--amber);
+    }
+
+    .drawer-footer {
+      padding: 1rem 1.6rem;
+      border-top: 1px solid rgba(255, 245, 230, 0.09);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .back-desk-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .back-desk-btn:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* ==================== MEDAL BADGES & TIMELINE CARDS ==================== */
+    .medal-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin: 0.9rem 0 1.1rem;
+    }
+
+    .medal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.75rem 0.35rem 0.4rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .medal-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #1a1612;
+    }
+
+    .medal-gold { background: #d4a63a; }
+    .medal-silver { background: #b8c0c8; }
+    .medal-bronze { background: #c47d4a; }
+
+    .edu-card {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 245, 230, 0.09);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .edu-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .edu-card-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .edu-card-tag {
+      font-size: 0.7rem;
+      color: var(--amber);
+      white-space: nowrap;
+    }
+
+    .edu-card-sub {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* ==================== DEDICATED RESUME VIEWER MODAL ==================== */
+    .resume-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(5, 7, 11, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .resume-modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .resume-modal-shell {
+      width: min(860px, 100%);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: #14171f;
+      border: 1px solid rgba(255, 245, 230, 0.16);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+      transform: translateY(18px) scale(0.98);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .resume-modal-overlay.open .resume-modal-shell {
+      transform: translateY(0) scale(1);
+    }
+
+    .resume-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.25rem;
+      background: #0e1117;
+      border-bottom: 1px solid rgba(255, 245, 230, 0.1);
+    }
+
+    .resume-toolbar-title {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .resume-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .resume-scroll-area {
+      overflow-y: auto;
+      padding: 1.5rem;
+      background: #1a1e26;
+    }
+
+    /* Executive Resume Sheet (Matches Uploaded Resume Layout) */
+    .resume-sheet {
+      background: #ffffff;
+      color: #262b2a;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      font-family: var(--sans);
+    }
+
+    .resume-header {
+      background: #2c403a;
+      color: #ffffff;
+      padding: 2rem 2.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .resume-name {
+      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+
+    .resume-headline {
+      font-size: 0.88rem;
+      color: #d0ddd9;
+      letter-spacing: 0.02em;
+    }
+
+    .resume-contact-right {
+      text-align: right;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: #e4ecea;
+    }
+
+    .resume-body {
+      padding: 2rem 2.4rem 2.4rem;
+    }
+
+    .resume-sec {
+      display: grid;
+      grid-template-columns: 155px 1fr;
+      gap: 1.4rem;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid #e6e9e8;
+    }
+
+    .resume-sec:first-child {
+      padding-top: 0.2rem;
+    }
+
+    .resume-sec:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .resume-sec-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #3a524b;
+      padding-top: 0.18rem;
+    }
+
+    .resume-sec-content {
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: #343a39;
+    }
+
+    .resume-item {
+      margin-bottom: 1rem;
+    }
+
+    .resume-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .resume-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .resume-item-title {
+      font-weight: 700;
+      color: #1c2221;
+      font-size: 0.92rem;
+    }
+
+    .resume-item-meta {
+      font-size: 0.8rem;
+      color: #64706d;
+    }
+
+    .resume-item-sub {
+      font-size: 0.84rem;
+      color: #54605d;
+      margin-top: 0.12rem;
+    }
+
+    .resume-bullets {
+      margin: 0.35rem 0 0 1.15rem;
+      color: #343a39;
+    }
+
+    .resume-bullets li {
+      margin-bottom: 0.25rem;
+    }
+
+    .resume-skills-grid {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      row-gap: 0.45rem;
+      column-gap: 1rem;
+    }
+
+    .resume-skill-cat {
+      font-weight: 700;
+      color: #1c2221;
+    }
+
+    .resume-medals {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .resume-medal-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 700;
+      color: #1c2221;
+      font-size: 0.86rem;
+    }
+
+    /* Clean Print / Save PDF Styling */
+    @media print {
+      body * { visibility: hidden !important; }
+      #resume-sheet, #resume-sheet * { visibility: visible !important; }
+      #resume-sheet {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      .resume-header {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .medal-circle {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 120;
+      background: rgba(20, 18, 16, 0.94);
+      border: 1px solid var(--amber);
+      color: var(--text-primary);
+      padding: 0.65rem 1.25rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        top: 12px;
+        padding: 0.5rem 0.85rem;
+        border-radius: 18px;
+      }
+      .brand-name { font-size: 0.92rem; }
+      .nav-btn { font-size: 0.74rem; padding: 0.38rem 0.65rem; }
+      .lamp-toggle { font-size: 0.72rem; padding: 0.38rem 0.65rem; }
+      .bottom-hint { display: none; }
+      .drawer {
+        top: auto;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+        max-height: 68vh;
+        transform: translateY(calc(100% + 24px));
+      }
+      .drawer.open {
+        transform: translateY(0);
+      }
+      .resume-sec {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+      }
+      .resume-header {
+        padding: 1.4rem;
+      }
+      .resume-contact-right {
+        text-align: left;
+      }
+      .resume-body {
+        padding: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D WebGL Canvas -->
+  <canvas id="scene-canvas"></canvas>
+
+  <!-- 3D-Projected Hotspot Labels -->
+  <div id="hotspots-layer"></div>
+
+  <!-- Cinematic Preloader -->
+  <div id="preloader">
+    <div class="preloader-kicker">Interactive Study Room</div>
+    <h1 class="preloader-title">Sajal Sharma</h1>
+    <div class="preloader-sub">MCA Candidate &nbsp;|&nbsp; AI &amp; Machine Learning &nbsp;|&nbsp; Web Development</div>
+    <div class="preloader-line"></div>
+  </div>
+
+  <!-- Minimal Glassmorphic Top Navbar -->
+  <nav class="navbar" aria-label="Primary Navigation">
+    <div class="brand" data-nav="overview">
+      <span class="brand-dot"></span>
+      <span class="brand-name">Sajal Sharma</span>
+    </div>
+
+    <div class="nav-links">
+      <button class="nav-btn active" data-nav="overview">Desk</button>
+      <button class="nav-btn" data-nav="about">Profile</button>
+      <button class="nav-btn" data-nav="project">Internships</button>
+      <button class="nav-btn" data-nav="skills">Education &amp; Skills</button>
+      <button class="nav-btn" data-nav="contact">Contact</button>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.5rem;">
+      <button class="nav-resume-btn" id="nav-resume-btn">View Resume</button>
+      <button class="lamp-toggle" id="lamp-toggle-btn" title="Toggle Desk Lamp">
+        <span id="lamp-icon">●</span>
+        <span id="lamp-label">Lamp On</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Subtle Bottom Hint -->
+  <div class="bottom-hint" id="bottom-hint">
+    <strong>Click</strong> any object on the desk to explore &nbsp;•&nbsp; <strong>Drag</strong> to look around &nbsp;•&nbsp; <strong>Scroll</strong> to zoom
+  </div>
+
+  <!-- Right-Side Editorial Glass Drawer -->
+  <aside class="drawer" id="info-drawer" aria-live="polite">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker" id="drawer-kicker">Section</div>
+        <h2 class="drawer-title" id="drawer-title">Title</h2>
+      </div>
+      <button class="drawer-close" id="drawer-close-btn" aria-label="Close panel">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-footer">
+      <span style="font-size: 0.74rem; color: var(--text-secondary);">Jabalpur, MP 482001</span>
+      <button class="back-desk-btn" id="back-desk-btn">← Back to Desk</button>
+    </div>
+  </aside>
+
+  <!-- Dedicated Executive Resume Viewer Modal -->
+  <div class="resume-modal-overlay" id="resume-modal" role="dialog" aria-modal="true" aria-label="Sajal Sharma Resume">
+    <div class="resume-modal-shell">
+      <div class="resume-toolbar">
+        <span class="resume-toolbar-title">Official Resume — Sajal Sharma</span>
+        <div class="resume-toolbar-actions">
+          <button class="btn-primary" id="print-resume-btn" style="padding: 0.48rem 0.95rem; font-size: 0.78rem;">Print / Save PDF</button>
+          <button class="drawer-close" id="close-resume-btn" aria-label="Close resume">✕</button>
+        </div>
+      </div>
+      <div class="resume-scroll-area">
+        <article class="resume-sheet" id="resume-sheet">
+          <header class="resume-header">
+            <div>
+              <h1 class="resume-name">SAJAL SHARMA</h1>
+              <div class="resume-headline">MCA Candidate &nbsp;|&nbsp; AI &amp; Machine Learning &nbsp;|&nbsp; Web Development</div>
+            </div>
+            <div class="resume-contact-right">
+              <div>sajalnoddy@gmail.com</div>
+              <div>Jabalpur, MP 482001</div>
+            </div>
+          </header>
+
+          <div class="resume-body">
+            <!-- Profile -->
+            <section class="resume-sec">
+              <div class="resume-sec-label">Profile</div>
+              <div class="resume-sec-content">
+                MCA candidate at Jabalpur Engineering College with a strong foundation in computer applications and hands-on training in Artificial Intelligence from IIT Delhi. Builds machine learning models in Python, including linear and logistic regression, and develops web pages with HTML, CSS, JavaScript and PHP. A state-medal-winning cyclist who brings the same discipline, consistency and drive to solving real-world problems.
+              </div>
+            </section>
+
+            <!-- Education -->
+            <section class="resume-sec">
+              <div class="resume-sec-label">Education</div>
+              <div class="resume-sec-content">
+                <div class="resume-item">
+                  <div class="resume-item-row">
+                    <span class="resume-item-title">Master of Computer Applications (MCA)</span>
+                    <span class="resume-item-meta">Pursuing, 1st semester</span>
+                  </div>
+                  <div class="resume-item-sub">Jabalpur Engineering College, Jabalpur</div>
+                </div>
+
+                <div class="resume-item">
+                  <div class="resume-item-row">
+                    <span class="resume-item-title">B.Sc. Computer Application</span>
+                  </div>
+                  <div class="resume-item-sub">Govt. Model Science College, Jabalpur<br />Affiliated to Rani Durgavati University</div>
+                </div>
+
+                <div class="resume-item">
+                  <div class="resume-item-row">
+                    <span class="resume-item-title">Certification Course in Artificial Intelligence</span>
+                    <span class="resume-item-meta">3 months</span>
+                  </div>
+                  <div class="resume-item-sub">Indian Institute of Technology (IIT) Delhi</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Internships -->
+            <section class="resume-sec">
+              <div class="resume-sec-label">Internships</div>
+              <div class="resume-sec-content">
+                <div class="resume-item">
+                  <div class="resume-item-title">Artificial Intelligence Intern</div>
+                  <div class="resume-item-sub">IIT Delhi</div>
+                  <ul class="resume-bullets">
+                    <li>Applied machine learning concepts and Python to AI model building (including linear and logistic regression models)</li>
+                  </ul>
+                </div>
+
+                <div class="resume-item">
+                  <div class="resume-item-title">Web Development Intern</div>
+                  <div class="resume-item-sub">Tech Hub</div>
+                  <ul class="resume-bullets">
+                    <li>Built web pages using HTML, CSS, JavaScript and PHP</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <!-- Skills -->
+            <section class="resume-sec">
+              <div class="resume-sec-label">Skills</div>
+              <div class="resume-sec-content">
+                <div class="resume-skills-grid">
+                  <div class="resume-skill-cat">AI &amp; ML</div>
+                  <div>Machine Learning, Regression Models, AI Model Design</div>
+                  <div class="resume-skill-cat">Programming</div>
+                  <div>Python, PHP, JavaScript</div>
+                  <div class="resume-skill-cat">Web</div>
+                  <div>HTML, CSS, JavaScript, PHP</div>
+                  <div class="resume-skill-cat">Tools</div>
+                  <div>Canva, Data Entry</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Achievements -->
+            <section class="resume-sec">
+              <div class="resume-sec-label">Achievements</div>
+              <div class="resume-sec-content">
+                <div class="resume-medals">
+                  <span class="resume-medal-item"><span class="medal-circle medal-gold">2</span> Gold</span>
+                  <span class="resume-medal-item"><span class="medal-circle medal-silver">2</span> Silver</span>
+                  <span class="resume-medal-item"><span class="medal-circle medal-bronze">1</span> Bronze</span>
+                </div>
+                <ul class="resume-bullets">
+                  <li>State-level cycling medallist: 2 gold, 2 silver and 1 bronze</li>
+                  <li>National Cycling Championship participant, 5 times</li>
+                  <li>District-level cycling champion</li>
+                </ul>
+              </div>
+            </section>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast">Email copied to clipboard</div>
+
+  <script>
+    /* =========================================================================
+       1. CONTENT DATA (STRICTLY MATCHING SAJAL SHARMA'S RESUME — NO PHONE NUMBER)
+    ========================================================================= */
+    const PANEL_CONTENT = {
+      about: {
+        kicker: 'Profile & Achievements',
+        title: 'Sajal Sharma',
+        html: `
+          <p>
+            <strong>MCA Candidate | AI &amp; Machine Learning | Web Development</strong>
+          </p>
+          <p>
+            MCA candidate at <strong>Jabalpur Engineering College</strong> with a strong foundation in computer
+            applications and hands-on training in Artificial Intelligence from <strong>IIT Delhi</strong>. Builds
+            machine learning models in Python, including linear and logistic regression, and develops web pages
+            with HTML, CSS, JavaScript and PHP. A state-medal-winning cyclist who brings the same discipline,
+            consistency and drive to solving real-world problems.
+          </p>
+          <div class="editorial-meta">
+            <div class="meta-box">
+              <div class="meta-label">Current Program</div>
+              <div class="meta-value">MCA (JEC, Jabalpur)</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Location</div>
+              <div class="meta-value">Jabalpur, MP 482001</div>
+            </div>
+          </div>
+          <h3 class="section-heading">Athletic Achievements</h3>
+          <div class="medal-row">
+            <span class="medal-badge"><span class="medal-circle medal-gold">2</span> Gold</span>
+            <span class="medal-badge"><span class="medal-circle medal-silver">2</span> Silver</span>
+            <span class="medal-badge"><span class="medal-circle medal-bronze">1</span> Bronze</span>
+          </div>
+          <ul class="highlight-list">
+            <li>State-level cycling medallist: 2 gold, 2 silver and 1 bronze</li>
+            <li>National Cycling Championship participant, 5 times</li>
+            <li>District-level cycling champion</li>
+          </ul>
+        `
+      },
+      project: {
+        kicker: 'Internships & Experience',
+        title: 'AI/ML & Web Experience',
+        html: `
+          <div class="edu-card">
+            <div class="edu-card-head">
+              <span class="edu-card-title">Artificial Intelligence Intern</span>
+              <span class="edu-card-tag">IIT Delhi</span>
+            </div>
+            <div class="edu-card-sub">
+              Applied machine learning concepts and Python to AI model building, including linear and logistic regression models.
+            </div>
+          </div>
+
+          <div class="edu-card">
+            <div class="edu-card-head">
+              <span class="edu-card-title">Web Development Intern</span>
+              <span class="edu-card-tag">Tech Hub</span>
+            </div>
+            <div class="edu-card-sub">
+              Built responsive web pages and interactive front-end/back-end modules using HTML, CSS, JavaScript and PHP.
+            </div>
+          </div>
+
+          <h3 class="section-heading">Capstone Project</h3>
+          <div class="edu-card">
+            <div class="edu-card-head">
+              <span class="edu-card-title">AI/ML &amp; Data Science Capstone</span>
+              <span class="edu-card-tag">End-to-End</span>
+            </div>
+            <div class="edu-card-sub">
+              Executed a complete data science workflow — from exploratory data analysis and feature preparation to predictive modeling and performance evaluation.
+            </div>
+          </div>
+
+          <div class="pill-list">
+            <span class="pill">Python</span>
+            <span class="pill">Machine Learning</span>
+            <span class="pill">Regression Models</span>
+            <span class="pill">HTML / CSS / JS</span>
+            <span class="pill">PHP</span>
+          </div>
+        `
+      },
+      skills: {
+        kicker: 'Education & Skills',
+        title: 'Academic & Tech Stack',
+        html: `
+          <h3 class="section-heading" style="margin-top: 0;">Education</h3>
+          <div class="edu-card">
+            <div class="edu-card-head">
+              <span class="edu-card-title">Master of Computer Applications (MCA)</span>
+              <span class="edu-card-tag">Pursuing, 1st Sem</span>
+            </div>
+            <div class="edu-card-sub">Jabalpur Engineering College, Jabalpur</div>
+          </div>
+
+          <div class="edu-card">
+            <div class="edu-card-head">
+              <span class="edu-card-title">B.Sc. Computer Application</span>
+            </div>
+            <div class="edu-card-sub">Govt. Model Science College, Jabalpur (Affiliated to Rani Durgavati University)</div>
+          </div>
+
+          <div class="edu-card">
+            <div class="edu-card-head">
+              <span class="edu-card-title">Certification Course in Artificial Intelligence</span>
+              <span class="edu-card-tag">3 Months</span>
+            </div>
+            <div class="edu-card-sub">Indian Institute of Technology (IIT) Delhi</div>
+          </div>
+
+          <h3 class="section-heading">Technical Skills</h3>
+          <div class="skill-row">
+            <div class="skill-head"><span>AI &amp; ML</span><span>Machine Learning, Regression Models, AI Model Design</span></div>
+            <div class="skill-track"><div class="skill-fill" style="width: 90%"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-head"><span>Programming</span><span>Python, PHP, JavaScript</span></div>
+            <div class="skill-track"><div class="skill-fill" style="width: 88%"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-head"><span>Web</span><span>HTML, CSS, JavaScript, PHP</span></div>
+            <div class="skill-track"><div class="skill-fill" style="width: 86%"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-head"><span>Tools</span><span>Canva, Data Entry</span></div>
+            <div class="skill-track"><div class="skill-fill" style="width: 84%"></div></div>
+          </div>
+        `
+      },
+      contact: {
+        kicker: 'Get In Touch',
+        title: 'Contact Sajal',
+        html: `
+          <p>
+            Open to opportunities, internships, and collaborations in <strong>AI &amp; Machine Learning</strong>,
+            <strong>Data Science</strong>, and <strong>Web Development</strong>.
+          </p>
+          <div class="email-card">
+            <small>Direct Email</small>
+            <strong>sajalnoddy@gmail.com</strong>
+          </div>
+          <div class="meta-box" style="margin-bottom: 1.2rem;">
+            <div class="meta-label">Location</div>
+            <div class="meta-value">Jabalpur, MP 482001</div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" id="copy-email-btn">Copy Email</button>
+            <a class="btn-secondary" href="mailto:sajalnoddy@gmail.com?subject=AI%2FML%20%26%20Web%20Development%20Opportunity">Send Email</a>
+          </div>
+        `
+      }
+    };
+
+    /* =========================================================================
+       2. THREE.JS CINEMATIC RENDERER, SCENE & CAMERA
+    ========================================================================= */
+    const canvas = document.getElementById('scene-canvas');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x090b10);
+    scene.fog = new THREE.FogExp2(0x090b10, 0.055);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 60);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.physicallyCorrectLights = true;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    /* =========================================================================
+       3. PROCEDURAL HIGH-RES CANVAS TEXTURES (WOOD, LEATHER, WALL, BOOKS, SCREEN)
+    ========================================================================= */
+    function createWalnutWoodTextures() {
+      const w = 1024, h = 512;
+      const diffC = document.createElement('canvas');
+      diffC.width = w; diffC.height = h;
+      const ctx = diffC.getContext('2d');
+
+      const bumpC = document.createElement('canvas');
+      bumpC.width = w; bumpC.height = h;
+      const bctx = bumpC.getContext('2d');
+
+      // Rich dark walnut base
+      ctx.fillStyle = '#2d1c12';
+      ctx.fillRect(0, 0, w, h);
+      bctx.fillStyle = '#808080';
+      bctx.fillRect(0, 0, w, h);
+
+      // Subtle wood grain fibers
+      for (let i = 0; i < 420; i++) {
+        const y = Math.random() * h;
+        const thickness = 0.8 + Math.random() * 2.8;
+        const shade = Math.random();
+        ctx.strokeStyle = shade > 0.5 ? 'rgba(66, 40, 24, 0.35)' : 'rgba(20, 11, 6, 0.42)';
+        ctx.lineWidth = thickness;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        const wave = (Math.random() - 0.5) * 18;
+        ctx.bezierCurveTo(w * 0.33, y + wave, w * 0.66, y - wave, w, y + (Math.random() - 0.5) * 8);
+        ctx.stroke();
+
+        bctx.strokeStyle = shade > 0.5 ? 'rgba(180,180,180,0.22)' : 'rgba(60,60,60,0.28)';
+        bctx.lineWidth = thickness;
+        bctx.beginPath();
+        bctx.moveTo(0, y);
+        bctx.bezierCurveTo(w * 0.33, y + wave, w * 0.66, y - wave, w, y);
+        bctx.stroke();
+      }
+
+      const map = new THREE.CanvasTexture(diffC);
+      map.encoding = THREE.sRGBEncoding;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(1.5, 1);
+
+      const bumpMap = new THREE.CanvasTexture(bumpC);
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      bumpMap.repeat.set(1.5, 1);
+
+      return { map, bumpMap };
+    }
+
+    function createLeatherMatTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#171618';
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Fine leather grain
+      for (let i = 0; i < 6500; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 256;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.18)';
+        ctx.fillRect(x, y, 2, 2);
+      }
+
+      // Stitched border
+      ctx.strokeStyle = 'rgba(210, 170, 125, 0.38)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 5]);
+      ctx.strokeRect(12, 12, 488, 232);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createPlasterWallTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#15171d';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 8000; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.018)' : 'rgba(0,0,0,0.08)';
+        ctx.fillRect(x, y, 3, 3);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 2);
+      return tex;
+    }
+
+    function createBookCoverTexture(title, subtitle, bgHex, accentHex) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 360;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgHex;
+      ctx.fillRect(0, 0, 256, 360);
+
+      // Subtle cloth linen texture
+      for (let i = 0; i < 1200; i++) {
+        ctx.fillStyle = 'rgba(255,255,255,0.02)';
+        ctx.fillRect(Math.random() * 256, Math.random() * 360, 2, 2);
+      }
+
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(18, 18, 220, 324);
+
+      ctx.fillStyle = accentHex;
+      ctx.font = 'bold 24px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, 128, 130);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.font = '14px sans-serif';
+      ctx.fillText(subtitle, 128, 166);
+
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(88, 210, 80, 2);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createNotebookPageTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 360;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ece5d5';
+      ctx.fillRect(0, 0, 512, 360);
+
+      // Center spine shadow
+      const g = ctx.createLinearGradient(236, 0, 276, 0);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(0.5, 'rgba(0,0,0,0.22)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(236, 0, 40, 360);
+
+      // Ruled lines
+      ctx.strokeStyle = 'rgba(100, 125, 155, 0.25)';
+      ctx.lineWidth = 1;
+      for (let y = 40; y < 330; y += 22) {
+        ctx.beginPath();
+        ctx.moveTo(24, y); ctx.lineTo(235, y);
+        ctx.moveTo(277, y); ctx.lineTo(488, y);
+        ctx.stroke();
+      }
+
+      // Handwritten-style notes
+      ctx.fillStyle = '#262933';
+      ctx.font = 'italic 16px Georgia, serif';
+      ctx.fillText('AI / ML Notes', 36, 58);
+      ctx.font = '13px Georgia, serif';
+      ctx.fillText('• Feature Engineering', 36, 102);
+      ctx.fillText('• Loss Convergence', 36, 124);
+      ctx.fillText('• Model Evaluation', 36, 146);
+      ctx.fillText('• Capstone Insights', 36, 190);
+
+      ctx.fillText('Data Science Pipeline', 290, 58);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(295, 180);
+      ctx.quadraticCurveTo(340, 110, 460, 95);
+      ctx.stroke();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createNameplateTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 320;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#121318';
+      ctx.fillRect(0, 0, 512, 320);
+
+      ctx.strokeStyle = '#d4a36a';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, 476, 284);
+
+      ctx.fillStyle = '#d4a36a';
+      ctx.font = '600 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MCA  •  AI & ML  •  WEB DEV', 256, 95);
+
+      ctx.fillStyle = '#f5f2eb';
+      ctx.font = '600 50px Georgia, serif';
+      ctx.fillText('Sajal Sharma', 256, 170);
+
+      ctx.fillStyle = '#a8a49c';
+      ctx.font = '20px sans-serif';
+      ctx.fillText('Jabalpur, MP 482001', 256, 228);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createResumeSheetTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 680;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#f9f8f5';
+      ctx.fillRect(0, 0, 512, 680);
+
+      // Dark slate resume header
+      ctx.fillStyle = '#2c403a';
+      ctx.fillRect(0, 0, 512, 118);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('SAJAL SHARMA', 28, 56);
+
+      ctx.fillStyle = '#cbd8d4';
+      ctx.font = '12px sans-serif';
+      ctx.fillText('MCA Candidate | AI & ML | Web Dev', 28, 82);
+
+      ctx.textAlign = 'right';
+      ctx.fillText('sajalnoddy@gmail.com', 484, 52);
+      ctx.fillText('Jabalpur, MP 482001', 484, 72);
+      ctx.textAlign = 'left';
+
+      // Body sections
+      const sections = [
+        { y: 155, label: 'PROFILE', lines: 3 },
+        { y: 255, label: 'EDUCATION', lines: 4 },
+        { y: 380, label: 'INTERNSHIPS', lines: 4 },
+        { y: 500, label: 'SKILLS', lines: 3 },
+        { y: 590, label: 'ACHIEVEMENTS', lines: 2 }
+      ];
+      sections.forEach(s => {
+        ctx.fillStyle = '#3a524b';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(s.label, 28, s.y);
+
+        ctx.fillStyle = '#c9d0ce';
+        for (let i = 0; i < s.lines; i++) {
+          const lw = i === s.lines - 1 ? 210 : 320;
+          ctx.fillRect(148, s.y - 8 + i * 16, lw, 6);
+        }
+        ctx.fillStyle = '#e4e7e6';
+        ctx.fillRect(28, s.y + s.lines * 16 + 6, 456, 1);
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createWallArtTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 360;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 512, 360);
+      g.addColorStop(0, '#141923');
+      g.addColorStop(1, '#221c18');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 360);
+
+      // Minimal Bauhaus / A24 geometric circles & lines
+      ctx.strokeStyle = 'rgba(230, 177, 122, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(256, 180, 95, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(230, 177, 122, 0.14)';
+      ctx.beginPath();
+      ctx.arc(290, 165, 58, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(155, 184, 211, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(80, 240);
+      ctx.lineTo(432, 120);
+      ctx.stroke();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    // Live Animated Laptop Screen Canvas
+    const laptopCanvas = document.createElement('canvas');
+    laptopCanvas.width = 640;
+    laptopCanvas.height = 400;
+    const lctx = laptopCanvas.getContext('2d');
+    const laptopScreenTex = new THREE.CanvasTexture(laptopCanvas);
+    laptopScreenTex.encoding = THREE.sRGBEncoding;
+
+    function updateLaptopScreen(t) {
+      lctx.fillStyle = '#0b1019';
+      lctx.fillRect(0, 0, 640, 400);
+
+      // Top bar
+      lctx.fillStyle = '#141c2b';
+      lctx.fillRect(0, 0, 640, 34);
+      lctx.fillStyle = '#e6b17a';
+      lctx.font = '600 13px sans-serif';
+      lctx.fillText('SAJAL SHARMA  //  DATA SCIENCE & AI/ML', 18, 22);
+
+      // Left panel: Loss Curve
+      lctx.fillStyle = '#111826';
+      lctx.fillRect(18, 50, 360, 185);
+      lctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      lctx.strokeRect(18, 50, 360, 185);
+
+      lctx.fillStyle = '#9bb8d3';
+      lctx.font = '12px sans-serif';
+      lctx.fillText('TRAINING LOSS CONVERGENCE', 32, 74);
+
+      lctx.strokeStyle = '#e6b17a';
+      lctx.lineWidth = 2.5;
+      lctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const px = 34 + i * 8.2;
+        const decay = Math.exp(-i * 0.085);
+        const ripple = Math.sin(t * 2.2 + i * 0.4) * 3.5 * decay;
+        const py = 212 - (1 - decay) * 115 + ripple;
+        if (i === 0) lctx.moveTo(px, py);
+        else lctx.lineTo(px, py);
+      }
+      lctx.stroke();
+
+      // Right panel: Neural Net Nodes
+      lctx.fillStyle = '#111826';
+      lctx.fillRect(394, 50, 228, 185);
+      lctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      lctx.strokeRect(394, 50, 228, 185);
+      lctx.fillStyle = '#9bb8d3';
+      lctx.fillText('MODEL ARCHITECTURE', 408, 74);
+
+      const layers = [3, 4, 4, 2];
+      const lx = [428, 482, 536, 590];
+      const nodes = layers.map((count, li) => {
+        const arr = [];
+        for (let ni = 0; ni < count; ni++) {
+          const ny = 152 + (ni - (count - 1) / 2) * 30;
+          arr.push({ x: lx[li], y: ny });
+        }
+        return arr;
+      });
+
+      lctx.lineWidth = 1;
+      for (let li = 0; li < nodes.length - 1; li++) {
+        nodes[li].forEach(a => {
+          nodes[li + 1].forEach(b => {
+            lctx.strokeStyle = 'rgba(155, 184, 211, 0.22)';
+            lctx.beginPath();
+            lctx.moveTo(a.x, a.y);
+            lctx.lineTo(b.x, b.y);
+            lctx.stroke();
+          });
+        });
+      }
+
+      nodes.forEach((layer, li) => {
+        layer.forEach((n, ni) => {
+          const pulse = 0.55 + 0.45 * Math.sin(t * 3 + li + ni);
+          lctx.fillStyle = `rgba(230, 177, 122, ${pulse})`;
+          lctx.beginPath();
+          lctx.arc(n.x, n.y, 5, 0, Math.PI * 2);
+          lctx.fill();
+        });
+      });
+
+      // Bottom panel: Capstone Metrics
+      lctx.fillStyle = '#111826';
+      lctx.fillRect(18, 250, 604, 130);
+      lctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      lctx.strokeRect(18, 250, 604, 130);
+
+      lctx.fillStyle = '#f5f2eb';
+      lctx.font = '600 14px sans-serif';
+      lctx.fillText('INTERNSHIPS & CAPSTONE // ACTIVE', 34, 280);
+
+      lctx.fillStyle = '#8b9bb4';
+      lctx.font = '12px monospace';
+      lctx.fillText('> IIT Delhi AI Intern    [OK]  Linear & Logistic Regression', 34, 310);
+      lctx.fillText('> Tech Hub Web Intern    [OK]  HTML, CSS, JavaScript, PHP', 34, 332);
+      lctx.fillText('> Capstone Project       [OK]  Click Laptop to Explore', 34, 354);
+
+      laptopScreenTex.needsUpdate = true;
+    }
+
+    /* =========================================================================
+       4. LIGHTING: WARM 2700K TUNGSTEN LAMP + COOL MOONLIGHT RIM
+    ========================================================================= */
+    const hemiLight = new THREE.HemisphereLight(0x8aa8cc, 0x1a1410, 0.45);
+    scene.add(hemiLight);
+
+    // Cool moonlight / window rim light from the left (teal-orange cinema contrast)
+    const moonLight = new THREE.DirectionalLight(0x7ca6d8, 1.35);
+    moonLight.position.set(-7, 5.5, 2.5);
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.width = 1024;
+    moonLight.shadow.mapSize.height = 1024;
+    moonLight.shadow.bias = -0.0005;
+    scene.add(moonLight);
+
+    // Warm Tungsten Desk Lamp SpotLight (2700K)
+    const lampSpot = new THREE.SpotLight(0xffb86c, 22, 14, Math.PI / 3.1, 0.65, 1.6);
+    lampSpot.position.set(-2.05, 1.95, -0.55);
+    lampSpot.target.position.set(-0.35, 0, 0.1);
+    lampSpot.castShadow = true;
+    lampSpot.shadow.mapSize.width = 2048;
+    lampSpot.shadow.mapSize.height = 2048;
+    lampSpot.shadow.bias = -0.0004;
+    scene.add(lampSpot);
+    scene.add(lampSpot.target);
+
+    // Soft warm bounce light under lampshade
+    const lampBounce = new THREE.PointLight(0xffae52, 2.6, 5.5, 2);
+    lampBounce.position.set(-1.95, 1.7, -0.45);
+    scene.add(lampBounce);
+
+    /* =========================================================================
+       5. ROOM ARCHITECTURE & WALNUT STUDY DESK
+    ========================================================================= */
+    const wood = createWalnutWoodTextures();
+    const deskMat = new THREE.MeshStandardMaterial({
+      map: wood.map,
+      bumpMap: wood.bumpMap,
+      bumpScale: 0.015,
+      roughness: 0.42,
+      metalness: 0.08
+    });
+
+    // Desk Tabletop (top surface at y = 0)
+    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.16, 3.2), deskMat);
+    deskTop.position.set(0, -0.08, 0);
+    deskTop.receiveShadow = true;
+    deskTop.castShadow = true;
+    scene.add(deskTop);
+
+    // Desk Legs
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.45, metalness: 0.7 });
+    [[-3.0, -1.2], [3.0, -1.2], [-3.0, 1.2], [3.0, 1.2]].forEach(([x, z]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.8, 0.14), legMat);
+      leg.position.set(x, -1.56, z);
+      scene.add(leg);
+    });
+
+    // Stitched Dark Leather Desk Mat
+    const leatherMat = new THREE.MeshStandardMaterial({
+      map: createLeatherMatTexture(),
+      roughness: 0.78,
+      metalness: 0.04
+    });
+    const deskPad = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.014, 1.75), leatherMat);
+    deskPad.position.set(0.05, 0.007, 0.25);
+    deskPad.receiveShadow = true;
+    scene.add(deskPad);
+
+    // Plaster Back Wall
+    const wallMat = new THREE.MeshStandardMaterial({
+      map: createPlasterWallTexture(),
+      roughness: 0.92,
+      metalness: 0.02
+    });
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(22, 12), wallMat);
+    backWall.position.set(0, 3.2, -2.0);
+    backWall.receiveShadow = true;
+    scene.add(backWall);
+
+    // Framed Minimal Art on Back Wall
+    const artGroup = new THREE.Group();
+    const artFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(2.3, 1.65, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 0.5, metalness: 0.2 })
+    );
+    artFrame.castShadow = true;
+    artGroup.add(artFrame);
+
+    const artCanvas = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.1, 1.45),
+      new THREE.MeshStandardMaterial({ map: createWallArtTexture(), roughness: 0.6 })
+    );
+    artCanvas.position.z = 0.045;
+    artGroup.add(artCanvas);
+    artGroup.position.set(0.35, 2.35, -1.94);
+    scene.add(artGroup);
+
+    /* =========================================================================
+       6. INTERACTIVE 3D OBJECTS ON THE DESK
+    ========================================================================= */
+    const interactiveObjects = [];
+    const hotspotData = [];
+
+    function registerInteractive(group, id, label, hotspotOffset, camPos, camTarget) {
+      group.userData = { id, label, camPos, camTarget };
+      group.traverse(child => {
+        if (child.isMesh) {
+          child.userData.interactiveRoot = group;
+        }
+      });
+      scene.add(group);
+      interactiveObjects.push(group);
+      hotspotData.push({ id, label, group, offset: hotspotOffset });
+    }
+
+    /* --- 1. ARTICULATED ARCHITECT DESK LAMP (LEFT) --- */
+    const lampGroup = new THREE.Group();
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xc89b5e, roughness: 0.28, metalness: 0.85 });
+    const matteBlackMat = new THREE.MeshStandardMaterial({ color: 0x18191d, roughness: 0.42, metalness: 0.55 });
+
+    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.08, 32), matteBlackMat);
+    lampBase.position.y = 0.04;
+    lampBase.castShadow = true;
+    lampBase.receiveShadow = true;
+    lampGroup.add(lampBase);
+
+    const lowerArm = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 1.15, 16), matteBlackMat);
+    lowerArm.position.set(-0.08, 0.58, -0.05);
+    lowerArm.rotation.z = 0.18;
+    lowerArm.castShadow = true;
+    lampGroup.add(lowerArm);
+
+    const joint = new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 16), brassMat);
+    joint.position.set(-0.18, 1.12, -0.05);
+    lampGroup.add(joint);
+
+    const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 1.1, 16), matteBlackMat);
+    upperArm.position.set(0.18, 1.54, 0.05);
+    upperArm.rotation.z = -0.68;
+    upperArm.castShadow = true;
+    lampGroup.add(upperArm);
+
+    const shade = new THREE.Mesh(
+      new THREE.ConeGeometry(0.32, 0.36, 32, 1, true),
+      new THREE.MeshStandardMaterial({ color: 0x18191d, roughness: 0.35, metalness: 0.65, side: THREE.DoubleSide })
+    );
+    shade.position.set(0.56, 1.78, 0.14);
+    shade.rotation.z = -0.35;
+    shade.castShadow = true;
+    lampGroup.add(shade);
+
+    const bulbMat = new THREE.MeshStandardMaterial({
+      color: 0xfff0d4,
+      emissive: 0xffb35c,
+      emissiveIntensity: 3.5,
+      roughness: 0.2
+    });
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), bulbMat);
+    bulb.position.set(0.54, 1.66, 0.14);
+    lampGroup.add(bulb);
+
+    // Subtle Volumetric Light Cone Mesh beneath Lampshade
+    const coneMat = new THREE.MeshBasicMaterial({
+      color: 0xffc680,
+      transparent: true,
+      opacity: 0.065,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide
+    });
+    const lightCone = new THREE.Mesh(new THREE.ConeGeometry(1.35, 2.2, 32, 1, true), coneMat);
+    lightCone.position.set(0.95, 0.72, 0.22);
+    lightCone.rotation.z = -0.32;
+    lampGroup.add(lightCone);
+
+    lampGroup.position.set(-2.55, 0, -0.68);
+    registerInteractive(
+      lampGroup,
+      'lamp',
+      'Desk Lamp',
+      new THREE.Vector3(0.55, 2.1, 0.14),
+      null,
+      null
+    );
+
+    /* --- 2. SLEEK MODERN LAPTOP (CENTER — CAPSTONE PROJECT) --- */
+    const laptopGroup = new THREE.Group();
+    const alumMat = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.28, metalness: 0.85 });
+
+    const laptopBase = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.045, 1.05), alumMat);
+    laptopBase.position.y = 0.028;
+    laptopBase.castShadow = true;
+    laptopBase.receiveShadow = true;
+    laptopGroup.add(laptopBase);
+
+    // Keyboard dark inset
+    const kbInset = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.32, 0.52),
+      new THREE.MeshStandardMaterial({ color: 0x101217, roughness: 0.7 })
+    );
+    kbInset.rotation.x = -Math.PI / 2;
+    kbInset.position.set(0, 0.052, -0.06);
+    laptopGroup.add(kbInset);
+
+    // Screen Lid Pivot
+    const lidPivot = new THREE.Group();
+    lidPivot.position.set(0, 0.045, -0.51);
+    lidPivot.rotation.x = -0.24; // Realistic open angle
+
+    const lidBack = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.98, 0.032), alumMat);
+    lidBack.position.set(0, 0.49, 0);
+    lidBack.castShadow = true;
+    lidPivot.add(lidBack);
+
+    const screenMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.45, 0.88),
+      new THREE.MeshStandardMaterial({
+        map: laptopScreenTex,
+        emissiveMap: laptopScreenTex,
+        emissive: new THREE.Color(0xffffff),
+        emissiveIntensity: 0.9,
+        roughness: 0.15
+      })
+    );
+    screenMesh.position.set(0, 0.49, 0.018);
+    lidPivot.add(screenMesh);
+
+    // Soft screen glow onto keyboard
+    const screenGlow = new THREE.PointLight(0x8ab8e6, 0.65, 2.2, 2);
+    screenGlow.position.set(0, 0.45, 0.35);
+    lidPivot.add(screenGlow);
+
+    laptopGroup.add(lidPivot);
+    laptopGroup.position.set(-0.05, 0.014, 0.05);
+    registerInteractive(
+      laptopGroup,
+      'project',
+      'Internships & Projects',
+      new THREE.Vector3(0, 1.15, -0.45),
+      new THREE.Vector3(0.45, 1.05, 1.95),
+      new THREE.Vector3(0.35, 0.48, -0.15)
+    );
+
+    /* --- 3. STACK OF HARDCOVER BOOKS + OPEN NOTEBOOK & PEN (RIGHT — SKILLS) --- */
+    const booksGroup = new THREE.Group();
+    const pageMat = new THREE.MeshStandardMaterial({ color: 0xe6dfd0, roughness: 0.85 });
+
+    function createHardcoverBook(title, sub, coverHex, accentHex, w, h, d) {
+      const b = new THREE.Group();
+      const coverMat = new THREE.MeshStandardMaterial({
+        map: createBookCoverTexture(title, sub, coverHex, accentHex),
+        roughness: 0.68
+      });
+      const pages = new THREE.Mesh(new THREE.BoxGeometry(w - 0.03, h - 0.02, d - 0.02), pageMat);
+      pages.castShadow = true;
+      pages.receiveShadow = true;
+      b.add(pages);
+
+      const topCover = new THREE.Mesh(new THREE.BoxGeometry(w, 0.016, d), coverMat);
+      topCover.position.y = h / 2;
+      topCover.castShadow = true;
+      b.add(topCover);
+
+      const botCover = new THREE.Mesh(new THREE.BoxGeometry(w, 0.016, d), coverMat);
+      botCover.position.y = -h / 2;
+      b.add(botCover);
+
+      const spine = new THREE.Mesh(new THREE.BoxGeometry(0.022, h + 0.016, d), coverMat);
+      spine.position.x = -w / 2;
+      b.add(spine);
+      return b;
+    }
+
+    const book1 = createHardcoverBook('DEEP LEARNING', 'NEURAL SYSTEMS', '#1c2a3a', '#e6b17a', 0.82, 0.14, 1.08);
+    book1.position.set(0, 0.08, -0.25);
+    book1.rotation.y = -0.18;
+    booksGroup.add(book1);
+
+    const book2 = createHardcoverBook('DATA SCIENCE', 'ANALYTICS & STATS', '#3b1f22', '#e8c396', 0.78, 0.13, 1.02);
+    book2.position.set(0.03, 0.22, -0.24);
+    book2.rotation.y = -0.05;
+    booksGroup.add(book2);
+
+    const book3 = createHardcoverBook('MACHINE LEARNING', 'FOUNDATIONS', '#1f2d24', '#d8b480', 0.74, 0.12, 0.96);
+    book3.position.set(-0.02, 0.35, -0.26);
+    book3.rotation.y = -0.24;
+    booksGroup.add(book3);
+
+    // Open Notebook + Brass Pen
+    const notebook = new THREE.Mesh(
+      new THREE.BoxGeometry(0.92, 0.035, 0.66),
+      new THREE.MeshStandardMaterial({ map: createNotebookPageTexture(), roughness: 0.85 })
+    );
+    notebook.position.set(-0.22, 0.02, 0.68);
+    notebook.rotation.y = -0.28;
+    notebook.castShadow = true;
+    notebook.receiveShadow = true;
+    booksGroup.add(notebook);
+
+    const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.56, 12), brassMat);
+    pen.rotation.z = Math.PI / 2;
+    pen.rotation.y = 0.45;
+    pen.position.set(-0.18, 0.052, 0.72);
+    pen.castShadow = true;
+    booksGroup.add(pen);
+
+    booksGroup.position.set(2.05, 0, -0.1);
+    registerInteractive(
+      booksGroup,
+      'skills',
+      'Education & Skills',
+      new THREE.Vector3(0, 0.62, -0.1),
+      new THREE.Vector3(2.85, 1.55, 2.05),
+      new THREE.Vector3(2.35, 0.2, 0.05)
+    );
+
+    /* --- 3B. 3D LEATHER CLIPBOARD WITH PRINTED RESUME SHEET (FRONT-LEFT — RESUME) --- */
+    const resumeGroup = new THREE.Group();
+    const clipBoardMat = new THREE.MeshStandardMaterial({ color: 0x261a14, roughness: 0.72, metalness: 0.08 });
+    const clipBoard = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.022, 1.02), clipBoardMat);
+    clipBoard.position.y = 0.012;
+    clipBoard.castShadow = true;
+    clipBoard.receiveShadow = true;
+    resumeGroup.add(clipBoard);
+
+    const resumePaper = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.68, 0.9),
+      new THREE.MeshStandardMaterial({ map: createResumeSheetTexture(), roughness: 0.65 })
+    );
+    resumePaper.rotation.x = -Math.PI / 2;
+    resumePaper.position.set(0, 0.025, 0.02);
+    resumePaper.receiveShadow = true;
+    resumeGroup.add(resumePaper);
+
+    // Brass Clipboard Clasp
+    const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.028, 0.08), brassMat);
+    clasp.position.set(0, 0.032, -0.44);
+    clasp.castShadow = true;
+    resumeGroup.add(clasp);
+
+    // Subtle Hover Glow Outline
+    const resumeGlowMat = new THREE.MeshBasicMaterial({
+      color: 0xe6b17a,
+      transparent: true,
+      opacity: 0.0,
+      side: THREE.DoubleSide
+    });
+    const resumeGlowRing = new THREE.Mesh(new THREE.RingGeometry(0.58, 0.62, 4), resumeGlowMat);
+    resumeGlowRing.rotation.x = -Math.PI / 2;
+    resumeGlowRing.rotation.z = Math.PI / 4;
+    resumeGlowRing.scale.set(0.92, 1.22, 1);
+    resumeGlowRing.position.y = 0.008;
+    resumeGroup.add(resumeGlowRing);
+
+    resumeGroup.position.set(-2.05, 0.01, 0.72);
+    resumeGroup.rotation.y = 0.28;
+    registerInteractive(
+      resumeGroup,
+      'resume',
+      'View Resume',
+      new THREE.Vector3(0, 0.28, 0),
+      new THREE.Vector3(-1.55, 1.35, 1.85),
+      new THREE.Vector3(-2.05, 0.04, 0.72)
+    );
+
+    /* --- 4. MINIMAL DESK NAMEPLATE / FRAMED BIO CARD (BACK-LEFT — ABOUT) --- */
+    const frameGroup = new THREE.Group();
+    const frameBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, 0.62, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.4, metalness: 0.3 })
+    );
+    frameBody.position.y = 0.31;
+    frameBody.rotation.x = -0.18;
+    frameBody.castShadow = true;
+    frameGroup.add(frameBody);
+
+    const frameFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.87, 0.54),
+      new THREE.MeshStandardMaterial({ map: createNameplateTexture(), roughness: 0.35 })
+    );
+    frameFace.position.set(0, 0.31, 0.028);
+    frameFace.rotation.x = -0.18;
+    frameGroup.add(frameFace);
+
+    frameGroup.position.set(-1.35, 0, -0.95);
+    frameGroup.rotation.y = 0.34;
+    registerInteractive(
+      frameGroup,
+      'about',
+      'Profile & Medals',
+      new THREE.Vector3(0, 0.78, 0),
+      new THREE.Vector3(-0.35, 0.92, 0.65),
+      new THREE.Vector3(-0.95, 0.35, -0.95)
+    );
+
+    /* --- 5. SLEEK MATTE-BLACK SMARTPHONE ON DESK (FRONT-RIGHT — CONTACT) --- */
+    const phoneGroup = new THREE.Group();
+    const phoneBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.024, 0.62),
+      new THREE.MeshStandardMaterial({ color: 0x111216, roughness: 0.25, metalness: 0.75 })
+    );
+    phoneBody.position.y = 0.014;
+    phoneBody.castShadow = true;
+    phoneGroup.add(phoneBody);
+
+    const phoneScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.28, 0.56),
+      new THREE.MeshStandardMaterial({
+        color: 0x141824,
+        emissive: 0x2c3c54,
+        emissiveIntensity: 0.45,
+        roughness: 0.1
+      })
+    );
+    phoneScreen.rotation.x = -Math.PI / 2;
+    phoneScreen.position.y = 0.027;
+    phoneGroup.add(phoneScreen);
+
+    phoneGroup.position.set(1.15, 0.014, 0.85);
+    phoneGroup.rotation.y = -0.38;
+    registerInteractive(
+      phoneGroup,
+      'contact',
+      'Contact',
+      new THREE.Vector3(0, 0.26, 0),
+      new THREE.Vector3(1.65, 1.15, 2.25),
+      new THREE.Vector3(1.45, 0.05, 0.85)
+    );
+
+    /* --- 6. AMBIENT PROPS: CERAMIC COFFEE MUG WITH STEAM + POTTED DESK PLANT --- */
+    // Ceramic Coffee Mug
+    const mugGroup = new THREE.Group();
+    const ceramicMat = new THREE.MeshStandardMaterial({ color: 0xd8d2c7, roughness: 0.3, metalness: 0.05 });
+    const mugBody = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.32, 24), ceramicMat);
+    mugBody.position.y = 0.16;
+    mugBody.castShadow = true;
+    mugBody.receiveShadow = true;
+    mugGroup.add(mugBody);
+
+    const coffeeTop = new THREE.Mesh(
+      new THREE.CircleGeometry(0.135, 24),
+      new THREE.MeshStandardMaterial({ color: 0x1c1008, roughness: 0.12 })
+    );
+    coffeeTop.rotation.x = -Math.PI / 2;
+    coffeeTop.position.y = 0.305;
+    mugGroup.add(coffeeTop);
+
+    const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.02, 10, 20, Math.PI), ceramicMat);
+    mugHandle.position.set(0.14, 0.16, 0);
+    mugHandle.rotation.z = -Math.PI / 2;
+    mugGroup.add(mugHandle);
+
+    mugGroup.position.set(-1.38, 0, 0.65);
+    scene.add(mugGroup);
+
+    // Subtle Rising Steam Particles
+    const steamParticles = [];
+    const steamMat = new THREE.MeshBasicMaterial({
+      color: 0xe6dfd5,
+      transparent: true,
+      opacity: 0.14,
+      depthWrite: false
+    });
+    for (let i = 0; i < 10; i++) {
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.035 + Math.random() * 0.025, 8, 8), steamMat.clone());
+      p.position.set(
+        -1.38 + (Math.random() - 0.5) * 0.1,
+        0.34 + i * 0.08,
+        0.65 + (Math.random() - 0.5) * 0.1
+      );
+      p.userData = { phase: Math.random() * Math.PI * 2, speed: 0.14 + Math.random() * 0.08 };
+      scene.add(p);
+      steamParticles.push(p);
+    }
+
+    // Small Potted Desk Plant (Back-Right)
+    const plantGroup = new THREE.Group();
+    const pot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.18, 0.34, 20),
+      new THREE.MeshStandardMaterial({ color: 0x3b2c25, roughness: 0.8 })
+    );
+    pot.position.y = 0.17;
+    pot.castShadow = true;
+    plantGroup.add(pot);
+
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x264430, roughness: 0.65, side: THREE.DoubleSide });
+    for (let i = 0; i < 8; i++) {
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), leafMat);
+      leaf.scale.set(0.45, 1.9, 0.2);
+      const angle = (i / 8) * Math.PI * 2;
+      leaf.position.set(Math.cos(angle) * 0.12, 0.44, Math.sin(angle) * 0.12);
+      leaf.rotation.y = -angle;
+      leaf.rotation.z = 0.35 + (i % 2) * 0.15;
+      leaf.castShadow = true;
+      plantGroup.add(leaf);
+    }
+    plantGroup.position.set(2.55, 0, -1.05);
+    scene.add(plantGroup);
+
+    /* =========================================================================
+       7. FLOATING DUST MOTES ILLUMINATED IN LAMP BEAM
+    ========================================================================= */
+    const dustCount = 90;
+    const dustGeo = new THREE.BufferGeometry();
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      dustPos[i * 3] = -2.6 + Math.random() * 5.2;
+      dustPos[i * 3 + 1] = 0.15 + Math.random() * 2.4;
+      dustPos[i * 3 + 2] = -1.2 + Math.random() * 2.4;
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dustMat = new THREE.PointsMaterial({
+      color: 0xffd7a3,
+      size: 0.026,
+      transparent: true,
+      opacity: 0.48,
+      depthWrite: false
+    });
+    const dustPoints = new THREE.Points(dustGeo, dustMat);
+    scene.add(dustPoints);
+
+    /* =========================================================================
+       8. CAMERA SYSTEM: PARALLAX + DAMPED ORBIT + SMOOTH FLY-TO
+    ========================================================================= */
+    const OVERVIEW_POS = new THREE.Vector3(0.15, 2.35, 4.75);
+    const OVERVIEW_TARGET = new THREE.Vector3(0.05, 0.55, -0.15);
+
+    let camTarget = OVERVIEW_TARGET.clone();
+    let orbitYaw = 0.03;
+    let orbitPitch = 0.36;
+    let orbitDist = 5.15;
+    let targetYaw = orbitYaw;
+    let targetPitch = orbitPitch;
+    let targetDist = orbitDist;
+
+    let isDragging = false;
+    let dragDistance = 0;
+    let prevPtr = { x: 0, y: 0 };
+    let mouseNorm = { x: 0, y: 0 };
+
+    let flyAnim = null;
+    let activeSection = 'overview';
+
+    function startCameraFly(endPos, endTarget, onComplete) {
+      flyAnim = {
+        startPos: camera.position.clone(),
+        endPos: endPos.clone(),
+        startTarget: camTarget.clone(),
+        endTarget: endTarget.clone(),
+        progress: 0,
+        onComplete
+      };
+    }
+
+    function syncOrbitFromCamera() {
+      const offset = camera.position.clone().sub(camTarget);
+      orbitDist = targetDist = offset.length();
+      orbitYaw = targetYaw = Math.atan2(offset.x, offset.z);
+      orbitPitch = targetPitch = Math.asin(Math.max(-0.85, Math.min(0.85, offset.y / orbitDist)));
+    }
+
+    camera.position.copy(OVERVIEW_POS);
+    camera.lookAt(OVERVIEW_TARGET);
+    syncOrbitFromCamera();
+
+    // Pointer Controls
+    canvas.addEventListener('pointerdown', e => {
+      isDragging = true;
+      dragDistance = 0;
+      flyAnim = null;
+      prevPtr = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('pointermove', e => {
+      mouseNorm.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseNorm.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      checkHover(e.clientX, e.clientY);
+
+      if (!isDragging) return;
+      const dx = e.clientX - prevPtr.x;
+      const dy = e.clientY - prevPtr.y;
+      dragDistance += Math.abs(dx) + Math.abs(dy);
+      targetYaw = Math.max(-0.95, Math.min(0.95, targetYaw - dx * 0.0045));
+      targetPitch = Math.max(0.12, Math.min(0.92, targetPitch + dy * 0.0038));
+      prevPtr = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('pointerup', e => {
+      if (isDragging && dragDistance < 8) {
+        checkClick(e.clientX, e.clientY);
+      }
+      isDragging = false;
+    });
+
+    canvas.addEventListener('wheel', e => {
+      flyAnim = null;
+      targetDist = Math.max(2.2, Math.min(6.8, targetDist + e.deltaY * 0.003));
+    }, { passive: true });
+
+    /* =========================================================================
+       9. LAMP ON/OFF TOGGLE (WARM STUDY MODE <-> DIM MOONLIGHT CINEMA MODE)
+    ========================================================================= */
+    let lampOn = true;
+    let lampIntensityTarget = 22;
+    const lampToggleBtn = document.getElementById('lamp-toggle-btn');
+    const lampLabel = document.getElementById('lamp-label');
+
+    function toggleLamp() {
+      lampOn = !lampOn;
+      lampIntensityTarget = lampOn ? 22 : 0;
+      lampToggleBtn.classList.toggle('off', !lampOn);
+      lampLabel.textContent = lampOn ? 'Lamp On' : 'Moonlight';
+      showToast(lampOn ? 'Warm Study Lamp: ON' : 'Dim Moonlight Cinema Mode');
+    }
+
+    lampToggleBtn.addEventListener('click', toggleLamp);
+
+    /* =========================================================================
+       10. RAYCASTING, HOTSPOTS & EDITORIAL DRAWER NAVIGATION
+    ========================================================================= */
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const hotspotsLayer = document.getElementById('hotspots-layer');
+    const hotspotEls = {};
+
+    // Create HTML hotspot labels
+    hotspotData.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'hotspot';
+      btn.innerHTML = `<span class="hotspot-dot"></span><span>${item.label}</span>`;
+      btn.addEventListener('click', () => triggerSection(item.id));
+      hotspotsLayer.appendChild(btn);
+      hotspotEls[item.id] = btn;
+    });
+
+    function getIntersectedId(clientX, clientY) {
+      pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(interactiveObjects, true);
+      if (hits.length > 0 && hits[0].object.userData.interactiveRoot) {
+        return hits[0].object.userData.interactiveRoot.userData.id;
+      }
+      return null;
+    }
+
+    function checkHover(x, y) {
+      const id = getIntersectedId(x, y);
+      canvas.style.cursor = id ? 'pointer' : (isDragging ? 'grabbing' : 'grab');
+      resumeGlowMat.opacity = id === 'resume' ? 0.55 : 0.0;
+      Object.keys(hotspotEls).forEach(k => {
+        hotspotEls[k].classList.toggle('hovered', k === id);
+      });
+    }
+
+    function checkClick(x, y) {
+      const id = getIntersectedId(x, y);
+      if (id) triggerSection(id);
+    }
+
+    const drawer = document.getElementById('info-drawer');
+    const drawerKicker = document.getElementById('drawer-kicker');
+    const drawerTitle = document.getElementById('drawer-title');
+    const drawerBody = document.getElementById('drawer-body');
+
+    function setActiveNav(id) {
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.nav === id);
+      });
+    }
+
+    function openDrawer(id) {
+      const content = PANEL_CONTENT[id];
+      if (!content) return;
+      drawerKicker.textContent = content.kicker;
+      drawerTitle.textContent = content.title;
+      drawerBody.innerHTML = content.html;
+      drawer.classList.add('open');
+
+      // Attach Copy Email listener when Contact drawer opens
+      const copyBtn = document.getElementById('copy-email-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const temp = document.createElement('input');
+          temp.value = 'sajalnoddy@gmail.com';
+          document.body.appendChild(temp);
+          temp.select();
+          try {
+            document.execCommand('copy');
+            showToast('Copied: sajalnoddy@gmail.com');
+          } catch (e) {
+            showToast('Email: sajalnoddy@gmail.com');
+          }
+          document.body.removeChild(temp);
+        });
+      }
+    }
+
+    const resumeModal = document.getElementById('resume-modal');
+    function openResumeModal() {
+      drawer.classList.remove('open');
+      resumeModal.classList.add('open');
+    }
+    function closeResumeModal() {
+      resumeModal.classList.remove('open');
+      activeSection = 'overview';
+      setActiveNav('overview');
+      startCameraFly(OVERVIEW_POS, OVERVIEW_TARGET, syncOrbitFromCamera);
+    }
+
+    function closeDrawerAndReset() {
+      drawer.classList.remove('open');
+      resumeModal.classList.remove('open');
+      activeSection = 'overview';
+      setActiveNav('overview');
+      startCameraFly(OVERVIEW_POS, OVERVIEW_TARGET, syncOrbitFromCamera);
+    }
+
+    function triggerSection(id) {
+      if (id === 'lamp') {
+        toggleLamp();
+        return;
+      }
+      if (id === 'overview') {
+        closeDrawerAndReset();
+        return;
+      }
+
+      const obj = interactiveObjects.find(o => o.userData.id === id);
+      if (!obj) return;
+      activeSection = id;
+      setActiveNav(id);
+
+      startCameraFly(obj.userData.camPos, obj.userData.camTarget, () => {
+        syncOrbitFromCamera();
+        if (id === 'resume') {
+          openResumeModal();
+        } else {
+          openDrawer(id);
+        }
+      });
+    }
+
+    // Navbar, Resume Modal & Drawer Listeners
+    document.querySelectorAll('[data-nav]').forEach(el => {
+      el.addEventListener('click', () => triggerSection(el.dataset.nav));
+    });
+    document.getElementById('nav-resume-btn').addEventListener('click', () => triggerSection('resume'));
+    document.getElementById('close-resume-btn').addEventListener('click', closeResumeModal);
+    document.getElementById('print-resume-btn').addEventListener('click', () => window.print());
+    resumeModal.addEventListener('click', e => {
+      if (e.target === resumeModal) closeResumeModal();
+    });
+    document.getElementById('drawer-close-btn').addEventListener('click', closeDrawerAndReset);
+    document.getElementById('back-desk-btn').addEventListener('click', closeDrawerAndReset);
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDrawerAndReset();
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    /* =========================================================================
+       11. ANIMATION LOOP (60FPS) & RESIZE
+    ========================================================================= */
+    const clock = new THREE.Clock();
+    const tempVec = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Update live laptop screen dashboard
+      updateLaptopScreen(t);
+
+      // Smooth lamp light transition
+      lampSpot.intensity += (lampIntensityTarget - lampSpot.intensity) * 0.08;
+      lampBounce.intensity = lampSpot.intensity * 0.12;
+      bulbMat.emissiveIntensity = lampOn ? 3.5 : 0.08;
+      coneMat.opacity += ((lampOn ? 0.065 : 0.0) - coneMat.opacity) * 0.08;
+      dustMat.opacity += ((lampOn ? 0.48 : 0.16) - dustMat.opacity) * 0.08;
+      moonLight.intensity += ((lampOn ? 1.35 : 2.35) - moonLight.intensity) * 0.06;
+
+      // Animate coffee steam
+      steamParticles.forEach(p => {
+        p.position.y += p.userData.speed * 0.014;
+        p.position.x = -1.38 + Math.sin(t * 1.4 + p.userData.phase) * 0.05;
+        if (p.position.y > 1.15) p.position.y = 0.34;
+        const life = (p.position.y - 0.34) / 0.81;
+        p.material.opacity = Math.sin(life * Math.PI) * 0.16;
+      });
+
+      // Gentle dust motes drift
+      dustPoints.rotation.y = Math.sin(t * 0.08) * 0.06;
+      dustPoints.position.y = Math.sin(t * 0.35) * 0.04;
+
+      // Camera motion
+      if (flyAnim) {
+        flyAnim.progress = Math.min(1, flyAnim.progress + 0.032);
+        const ease = 1 - Math.pow(1 - flyAnim.progress, 3);
+        camera.position.lerpVectors(flyAnim.startPos, flyAnim.endPos, ease);
+        camTarget.lerpVectors(flyAnim.startTarget, flyAnim.endTarget, ease);
+        camera.lookAt(camTarget);
+        if (flyAnim.progress >= 1) {
+          const cb = flyAnim.onComplete;
+          flyAnim = null;
+          if (cb) cb();
+        }
+      } else {
+        // Subtle cinematic mouse parallax when idle
+        const parallaxX = isDragging ? 0 : mouseNorm.x * 0.055;
+        const parallaxY = isDragging ? 0 : mouseNorm.y * 0.035;
+
+        orbitYaw += (targetYaw + parallaxX - orbitYaw) * 0.07;
+        orbitPitch += (targetPitch + parallaxY - orbitPitch) * 0.07;
+        orbitDist += (targetDist - orbitDist) * 0.08;
+
+        camera.position.set(
+          camTarget.x + orbitDist * Math.sin(orbitYaw) * Math.cos(orbitPitch),
+          Math.max(0.35, camTarget.y + orbitDist * Math.sin(orbitPitch)),
+          camTarget.z + orbitDist * Math.cos(orbitYaw) * Math.cos(orbitPitch)
+        );
+        camera.lookAt(camTarget);
+      }
+
+      // Project 3D Hotspot Labels to 2D Screen Coordinates
+      const hideHotspots = drawer.classList.contains('open') || resumeModal.classList.contains('open');
+      hotspotData.forEach(item => {
+        const el = hotspotEls[item.id];
+        if (hideHotspots) {
+          el.classList.add('hidden-label');
+          return;
+        }
+        el.classList.remove('hidden-label');
+        tempVec.copy(item.group.position).add(item.offset);
+        tempVec.project(camera);
+        if (tempVec.z > 1) {
+          el.style.display = 'none';
+        } else {
+          el.style.display = 'flex';
+          const sx = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+          const sy = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
+          el.style.left = sx + 'px';
+          el.style.top = sy + 'px';
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.onload = function () {
+      animate();
+      setTimeout(() => {
+        document.getElementById('preloader').classList.add('fade-out');
+      }, 950);
+    };
+  </script>
+</body>
+</html>
